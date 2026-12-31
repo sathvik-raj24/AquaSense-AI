@@ -1,7 +1,10 @@
 
 import numpy as np
 import pandas as pd
-
+from io import BytesIO
+from pathlib import Path
+from urllib.request import urlopen
+from zipfile import ZipFile
 from scipy.io import loadmat
 
 from sklearn.pipeline import Pipeline
@@ -37,18 +40,86 @@ FEATURE_NAMES = [
 ]
 
 
+
 def load_data():
 
-    data = loadmat(
-        "data/raw/water_dataset.mat",
-        simplify_cells=True
-    )
+    dataset_path = Path("data/raw/water_dataset.mat")
+
+    if dataset_path.exists():
+
+        # Use the local dataset when available
+        data = loadmat(
+            str(dataset_path),
+            simplify_cells=True
+        )
+
+    else:
+
+        # Download the official UCI dataset
+        dataset_url = (
+            "https://archive.ics.uci.edu/static/public/733/"
+            "water%2Bquality%2Bprediction-1.zip"
+        )
+
+        try:
+            with urlopen(dataset_url, timeout=60) as response:
+                zip_content = response.read()
+
+            with ZipFile(BytesIO(zip_content)) as archive:
+
+                mat_files = [
+                    name for name in archive.namelist()
+                    if name.endswith("water_dataset.mat")
+                ]
+
+                if not mat_files:
+                    raise FileNotFoundError(
+                        "water_dataset.mat was not found in the UCI archive."
+                    )
+
+                mat_content = archive.read(mat_files[0])
+
+                data = loadmat(
+                    BytesIO(mat_content),
+                    simplify_cells=True
+                )
+
+        except Exception as error:
+            raise RuntimeError(
+                "Unable to download the water-quality dataset "
+                "from UCI. Check the deployment internet connection."
+            ) from error
 
     X_train = data["X_tr"]
     X_test = data["X_te"]
 
     y_train = data["Y_tr"]
     y_test = data["Y_te"]
+
+    def prepare_table(X, y):
+
+        rows = []
+
+        for day in range(len(X)):
+
+            daily_features = np.asarray(X[day])
+            daily_targets = np.asarray(y[:, day])
+
+            for location in range(daily_features.shape[0]):
+
+                row = daily_features[location].tolist()
+                row.append(float(daily_targets[location]))
+
+                rows.append(row)
+
+        columns = FEATURE_NAMES + ["target"]
+
+        return pd.DataFrame(rows, columns=columns)
+
+    train_df = prepare_table(X_train, y_train)
+    test_df = prepare_table(X_test, y_test)
+
+    return train_df, test_df
 
     def prepare_table(X, y):
 
