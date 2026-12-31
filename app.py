@@ -170,19 +170,14 @@ except Exception as error:
 # SELECT MODEL
 # =========================================================
 
-# Gradient Boosting was the best-performing model
-# in the results previously observed for this project.
+# Select the best model using validation MAE.
+# Test MAE is reserved for final model evaluation.
 
-if "Gradient Boosting" in results:
+selected_model_name = min(
+    results,
+    key=lambda name: results[name]["validation_mae"]
+)
 
-    selected_model_name = "Gradient Boosting"
-
-else:
-
-    selected_model_name = min(
-        results,
-        key=lambda name: results[name]["mae"]
-    )
 
 
 selected_result = results[selected_model_name]

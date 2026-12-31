@@ -207,11 +207,16 @@ def train_models(train_df, test_df):
     X_test = test_df[FEATURE_NAMES]
     y_test = test_df["target"]
 
+   
     # ==========================================
     # 2. CHRONOLOGICAL VALIDATION SPLIT
     # ==========================================
 
-    split_index = int(len(train_df) * 0.80)
+    locations_per_day = 37
+    total_days = len(train_df) // locations_per_day
+
+    split_day = int(total_days * 0.80)
+    split_index = split_day * locations_per_day
 
     X_train = X.iloc[:split_index]
     y_train = y.iloc[:split_index]
@@ -219,15 +224,6 @@ def train_models(train_df, test_df):
     X_validation = X.iloc[split_index:]
     y_validation = y.iloc[split_index:]
 
-    print(
-        "Training observations:",
-        len(X_train)
-    )
-
-    print(
-        "Validation observations:",
-        len(X_validation)
-    )
 
     # ==========================================
     # 3. TRAIN AND SELECT MODELS
