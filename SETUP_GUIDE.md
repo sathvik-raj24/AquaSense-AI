@@ -1,70 +1,175 @@
-# AquaSense AI — Setup Guide
+# AquaSense AI — Setup and Installation Guide
 
-## Requirements
-Python 3.10+, internet connection for fetching the UCI dataset, and a browser.
+## 1. Project Requirements
 
-## Get the code
+- Python 3.12 (recommended)
+- Internet connection for downloading the UCI dataset
+- Git
+- Web browser
+- Windows, Linux or macOS
+
+## 2. Get the Source Code
+
+Clone the GitHub repository:
+
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd AquaSense_AI
+git clone https://github.com/sathvik-raj24/AquaSense-AI.git
+cd AquaSense-AI
 ```
-Or extract the downloaded ZIP and open a terminal in that folder.
 
-## Virtual environment
-Windows PowerShell:
+Alternatively, download the repository as a ZIP file and extract it.
+
+## 3. Create a Virtual Environment
+
+**Windows PowerShell:**
+
 ```powershell
-py -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
-macOS/Linux:
+
+**Linux/macOS:**
+
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-## Install
+## 4. Install Dependencies
+
+Upgrade pip and install the required packages:
+
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Dataset
-The project fetches UCI dataset 733 through `ucimlrepo`; no API key is required. Internet is required.
+## 5. Dataset
+
+AquaSense AI uses the Water Quality Prediction Dataset (UCI Machine Learning Repository, Dataset ID: 733).
+
+Dataset URL:
 https://archive.ics.uci.edu/dataset/733/water+quality+prediction-1
 
-## Train and inspect metrics
+The project downloads the dataset automatically when the local dataset file is unavailable. An internet connection is required.
+
+No API key is required.
+
+## 6. Train the Machine Learning Models
+
+Run:
+
 ```bash
 python train.py
 ```
-Record the actual metrics printed by your run. Do not invent or copy unverified performance numbers into the report.
 
-## Run the app
+The training process evaluates four machine learning models:
+
+- Ridge Regression
+- Random Forest
+- Extra Trees
+- HistGradientBoosting
+
+The script displays the evaluation metrics, including MAE, RMSE and R².
+
+Use the actual output from your training run when reporting model performance.
+
+## 7. Run the Application
+
+Start the Streamlit application:
+
 ```bash
 streamlit run app.py
 ```
-Open the local URL shown in the terminal, normally http://localhost:8501.
 
-## Tests
+Open the local URL displayed in the terminal, normally:
+
+http://localhost:8501
+
+## 8. Run Automated Tests
+
+Execute:
+
 ```bash
-pytest -q
+python -m pytest -v
 ```
 
-## Free deployment: Streamlit Community Cloud
-1. Push the project to a public GitHub repository.
-2. Sign in at https://share.streamlit.io/ using GitHub.
-3. Create an app and select the repository, branch and `app.py`.
-4. Deploy and test the live URL.
-5. Add the URL to README.
-No paid API key or cloud billing account is required for this route. Free-tier availability and limits can change.
+The tests check dataset loading, feature validation, model training, prediction outputs and screening alerts.
 
-## Troubleshooting
-- Missing module: activate `.venv`, then reinstall requirements.
-- Dataset fetch fails: check internet and retry.
-- Slow first load: the app downloads the dataset and trains models on startup.
-- Pytest import error: run pytest from the project root.
+## 9. Free Deployment — Streamlit Community Cloud
 
-## Reproducibility
-The training split uses `random_state=42`. Record your Python/library versions, run date and actual output metrics.
+1. Push the project to your public GitHub repository.
+2. Visit https://share.streamlit.io/.
+3. Sign in using GitHub.
+4. Create a new application.
+5. Select the AquaSense-AI repository.
+6. Select the `main` branch.
+7. Set the main application file to `app.py`.
+8. Deploy the application.
+9. Test the deployed application.
 
-## Safety
-This is an educational pH forecasting demonstration, not a drinking-water safety determination. Use suitable laboratory testing and applicable local standards for actual decisions.
+Live application:
+
+https://aquasense-intelligence.streamlit.app/
+
+No paid API key or cloud billing account is required for this deployment route. Free-tier availability and limits may change.
+
+## 10. GitHub Actions — Automated Testing
+
+The repository includes a GitHub Actions workflow at:
+
+`.github/workflows/tests.yml`
+
+It automatically executes the test suite when code is pushed to the `main` branch or a pull request targets that branch.
+
+Check the workflow results under the GitHub repository's Actions tab.
+
+## 11. Troubleshooting
+
+**Module not found:**
+Activate the virtual environment and reinstall dependencies.
+
+**Dataset download failure:**
+Check your internet connection and try again.
+
+**Application takes time to load:**
+The application may need to download the dataset and train models during startup.
+
+**Pytest import error:**
+Run tests from the project root using:
+
+```powershell
+python -m pytest -v
+```
+
+**Streamlit deployment failure:**
+Check the deployment logs, Python version and dependency compatibility.
+
+## 12. Reproducibility
+
+For reproducible experiments:
+
+- Use the same dataset version.
+- Record Python and library versions.
+- Keep the configured random seed (`random_state=42`) where applicable.
+- Record the training date.
+- Preserve the actual evaluation metrics.
+- Avoid changing the test dataset during model development.
+
+## 13. Important Limitations and Safety
+
+AquaSense AI is an educational water-quality forecasting and screening application.
+
+- The model predicts a normalized next-day pH target.
+- Predictions should not be interpreted directly as physical pH readings.
+- The application does not certify drinking-water safety.
+- Model performance may vary across locations and datasets.
+- Actual water-quality decisions require appropriate laboratory testing and applicable standards.
+
+## 14. Project Repository
+
+GitHub:
+https://github.com/sathvik-raj24/AquaSense-AI
+
+Live Demo:
+https://aquasense-intelligence.streamlit.app/
