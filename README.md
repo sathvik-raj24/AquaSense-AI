@@ -14,6 +14,20 @@ It provides an interactive dashboard for entering 11 normalized measurement feat
 
 > **Important:** Predictions are in normalized dataset units, not physical pH units. This application does not certify drinking-water safety.
 
+## Application Screenshots
+
+### 1. Dashboard
+![AquaSense AI Dashboard](screenshots/dashboard.png)
+
+### 2. Water Quality Prediction
+![Make Prediction](screenshots/prediction.png)
+
+### 3. Model Validation
+![Model Validation](screenshots/model-validation.png)
+
+### 4. Prediction History
+![Prediction History](screenshots/prediction-history.png)
+
 ## Key Features
 
 - Interactive Streamlit dashboard.
